@@ -1,0 +1,26 @@
+# Example 4: Merge operations - Merging configuration from base templates
+# Uses $ref to merge base configuration into specific configs
+
+# Base template with common settings
+base:
+  timeout: 30
+  retries: 3
+  debug: false
+  logging:
+    level: INFO
+    format: json
+
+# Merge base configuration and override specific settings
+api_service:
+  $ref: $.base
+  name: API Service
+  port: 8080
+  timeout: 60  # Override the base timeout
+
+# Another service that merges base but with different overrides
+worker_service:
+  $ref: $.base
+  name: Worker Service
+  timeout: 120  # Different timeout
+  logging:
+    level: DEBUG  # Override logging level

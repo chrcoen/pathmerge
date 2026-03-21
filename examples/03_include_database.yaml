@@ -1,0 +1,7 @@
+# Included database configuration
+host: localhost
+port: 5432
+name: myapp_db
+user: appuser
+password: secret123
+pool_size: 10

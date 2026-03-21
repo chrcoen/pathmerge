@@ -1,0 +1,4 @@
+recursive-include pathmerge_pkg *.py
+include README.md LICENSE
+include pyproject.toml
+recursive-include tests *.py

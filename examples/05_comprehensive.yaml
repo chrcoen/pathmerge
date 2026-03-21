@@ -1,0 +1,84 @@
+# Example 5: Comprehensive - All features combined
+# This example demonstrates includes, references, and merge operations together
+
+# ============================================================================
+# 1. INCLUDES - Load shared configuration from other files
+# ============================================================================
+$include:
+  security: 05_comprehensive_security.yaml
+
+# ============================================================================
+# 2. DEFAULT VALUES - Define common values for reuse
+# ============================================================================
+defaults:
+  app_name: ComprehensiveApp
+  version: 2.0.0
+  environment: production
+  timeout: 30
+  retries: 3
+  logging:
+    level: INFO
+    format: json
+    
+# ============================================================================
+# 3. TEMPLATES - Base templates with $ref for merging
+# ============================================================================
+service_template:
+  timeout: $.defaults.timeout
+  retries: $.defaults.retries
+  logging: $.defaults.logging
+  enabled: true
+
+# ============================================================================
+# 4. APPLICATION - Main application configuration
+# ============================================================================
+application:
+  name: $.defaults.app_name
+  version: $.defaults.version
+  environment: $.defaults.environment
+  
+# ============================================================================
+# 5. SERVICES - Merge templates and add service-specific settings
+# ============================================================================
+services:
+  api:
+    $ref: $.service_template
+    name: API Service
+    port: 8080
+    timeout: 60  # Override base timeout
+    
+  worker:
+    $ref: $.service_template
+    name: Worker Service
+    port: 8081
+    timeout: 120  # Different timeout
+    
+  cache:
+    $ref: $.service_template
+    type: redis
+    host: localhost
+    port: 6379
+    ttl: 3600
+
+# ============================================================================
+# 6. DATABASE - References security config and defaults
+# ============================================================================
+database:
+  host: localhost
+  port: 5432
+  name: myapp_db
+  user: appuser
+  password: $.security.db_password
+  pool_size: 10
+  timeout: $.defaults.timeout
+
+# ============================================================================
+# 7. MONITORING - Combines templates with specific monitoring settings
+# ============================================================================
+monitoring:
+  enabled: true
+  log_level: $.defaults.logging.level
+  metrics_port: 9090
+  health_check:
+    interval: 30
+    timeout: $.defaults.timeout

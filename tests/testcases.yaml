@@ -1,0 +1,50 @@
+simple_node:
+  in:
+    test.yaml:
+      simple_node:
+        a: 3
+  out:
+    simple_node:
+      a: 3
+inherit:
+  in:
+    test.yaml:
+      _base:
+        a: 3
+      node:
+        $ref: $._base
+        b: 5
+  out:
+    _base:
+      a: 3
+    node:
+      a: 3
+      b: 5
+include:
+  in:
+    test.yaml:
+      $include:
+        sub: sub.yaml
+      node:
+        b: 5
+    sub.yaml:
+      a: 9
+  out:
+    sub:
+      a: 9
+    node:
+      b: 5
+reference:
+  in:
+    test.yaml:
+      collection:
+        test: a
+      node:
+        x: b
+        value: $.collection.test
+  out:
+    collection:
+      test: a
+    node:
+      x: b
+      value: a

@@ -1,0 +1,12 @@
+# Example 3: Includes - Including configuration from other files
+# This example includes shared configuration from other YAML files
+
+$include:
+  database: 03_include_database.yaml
+  cache: 03_include_cache.yaml
+
+application:
+  name: MyApp
+  version: 1.0.0
+  
+# The database and cache sections are populated from included files

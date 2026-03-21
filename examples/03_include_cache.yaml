@@ -1,0 +1,6 @@
+# Included cache configuration
+type: redis
+host: localhost
+port: 6379
+ttl: 3600
+max_connections: 50

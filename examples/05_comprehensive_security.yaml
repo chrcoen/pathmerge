@@ -1,0 +1,12 @@
+# Security configuration included by comprehensive example
+# Contains sensitive configuration that can be included from a separate file
+
+db_password: "secure_db_password"
+api_key: "sk_live_abc123xyz"
+jwt_secret: "jwt_signing_secret_key"
+encryption_key: "aes_256_encryption_key"
+
+oauth:
+  client_id: oauth_client_123
+  client_secret: oauth_secret_456
+  callback_url: https://example.com/callback

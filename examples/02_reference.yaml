@@ -1,0 +1,21 @@
+# Example 2: References - Using JSONPath to reference other values
+# Values starting with $ are resolved using JSONPath syntax
+
+defaults:
+  timeout: 30
+  retries: 3
+  log_level: INFO
+
+# The api service uses the same timeout and retries as defaults
+api:
+  name: API Service
+  timeout: $.defaults.timeout
+  retries: $.defaults.retries
+  log_level: $.defaults.log_level
+
+# The worker service references the same values
+worker:
+  name: Worker Service  
+  timeout: $.defaults.timeout
+  retries: $.defaults.retries
+  log_level: $.defaults.log_level

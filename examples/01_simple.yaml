@@ -1,0 +1,17 @@
+# Example 1: Simple YAML - No special features
+# Just a basic YAML structure with no references or includes
+
+application:
+  name: MyApp
+  version: 1.0.0
+  description: A simple application
+
+database:
+  host: localhost
+  port: 5432
+  name: mydb
+
+server:
+  host: 0.0.0.0
+  port: 8080
+  debug: false
