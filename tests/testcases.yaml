@@ -23,17 +23,48 @@ inherit:
 include:
   in:
     test.yaml:
-      $include:
-        sub: sub.yaml
+      include: sub.yaml
       node:
         b: 5
     sub.yaml:
       a: 9
   out:
-    sub:
-      a: 9
+    a: 9
     node:
       b: 5
+include_multi:
+  in:
+    test.yaml:
+      include:
+        sub_a: sub_a.yaml
+        sub_b: sub_b.yaml
+      a:
+        $ref: $.include.sub_a.a
+      b:
+        $ref: 
+          - merge: $.include.sub_b
+          - delete: $.c
+    sub_a.yaml:
+      a:
+        aa: 3
+        ab: 5
+        c: 9
+    sub_b.yaml:
+      b:
+        ba: 4
+        bb: 6
+        c: 19
+      c: 17
+  out:
+      a:
+        aa: 3
+        ab: 5
+        c: 9
+      b:
+        b:
+          ba: 4
+          bb: 6
+          c: 19
 reference:
   in:
     test.yaml:

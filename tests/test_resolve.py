@@ -53,22 +53,3 @@ def test_resolve_file_with_missing_reference():
         pathmerge.resolve_file('test.yaml', load)
 
 
-def test_resolve_file_with_include_conflict():
-    """Test that include name conflicts are detected."""
-    test_data = {
-        'test.yaml': {
-            '$include': {
-                'duplicate': 'sub.yaml'
-            },
-            'duplicate': 'original'
-        },
-        'sub.yaml': {
-            'value': 'included'
-        }
-    }
-
-    def load(file: str):
-        return test_data[file]
-
-    with pytest.raises(pathmerge.Error):
-        pathmerge.resolve_file('test.yaml', load)

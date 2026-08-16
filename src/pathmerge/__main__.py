@@ -19,7 +19,7 @@ def load_yaml(file: str) -> dict:
 def save_yaml(data: dict, file: str) -> None:
     """Save data to a YAML file."""
     with open(file, 'w') as f:
-        yaml.dump(data, f, default_flow_style=False, sort_keys=False)
+        yaml.dump(data, f, default_flow_style=False, sort_keys=False, allow_unicode=True)
 
 
 def main():
@@ -41,27 +41,17 @@ def main():
 
     args = parser.parse_args()
 
-    try:
-        # Resolve the file
-        resolved = pathmerge.resolve_file(args.input, load_yaml)
+    # Resolve the file
+    resolved = pathmerge.resolve_file(args.input, load_yaml)
 
-        # Write output
-        if args.output:
-            save_yaml(resolved, args.output)
-            print(f"✓ Output written to {args.output}", file=sys.stderr)
-        else:
-            # Print to stdout
-            print(yaml.dump(resolved, default_flow_style=False))
+    # Write output
+    if args.output:
+        save_yaml(resolved, args.output)
+        print(f"✓ Output written to {args.output}", file=sys.stderr)
+    else:
+        # Print to stdout
+        print(yaml.dump(resolved, default_flow_style=False))
 
-    except pathmerge.Error as e:
-        print(f"Error: {e}", file=sys.stderr)
-        sys.exit(1)
-    except FileNotFoundError as e:
-        print(f"File not found: {e}", file=sys.stderr)
-        sys.exit(1)
-    except Exception as e:
-        print(f"Unexpected error: {e}", file=sys.stderr)
-        sys.exit(1)
 
 
 if __name__ == '__main__':

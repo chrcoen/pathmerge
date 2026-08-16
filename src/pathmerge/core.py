@@ -32,23 +32,42 @@ class Resolver:
         self.wdir: Path | None = None
         self.include_stack: List[Tuple[dict, Path]] = []
 
-    def resolve_file(self, file: str) -> dict:
-        """Resolve a file and return the resolved data.
+    def resolve_file(self, file: Path) -> dict:
+        """Resolve a file and return the resolved data."""
 
-        Args:
-            file: Path to the file to resolve
+        # Load data from file
+        data = self.load(str(file))
 
-        Returns:
-            dict: The resolved data
+        # Push the current root and wdir to the include stack.
+        self.include_stack.append((self.root, self.wdir))
 
-        Raises:
-            Error: If resolution fails
-        """
-        path = Path(file)
-        data = self.load(str(path))
+        # Update root and working dir
         self.root = data
-        self.wdir = path.parent
-        return self._resolve_obj(self.root)
+        self.wdir = file.parent
+
+        # Resolve all included objects
+        if 'include' in data:
+            if isinstance(data['include'], str):
+                include_path = data['include']
+                data['include'] = self.resolve_file(self.wdir / include_path)
+                assert '$ref' not in data
+                data['$ref'] = '$.include'
+            else:
+                self._expect(data['include'], dict)
+                for name, include_path in data['include'].items():
+                    data['include'][name] = self.resolve_file(self.wdir / include_path)
+
+        # Resolve the object itself
+        result = self._resolve_obj(self.root)
+
+        # Delete the include item
+        if 'include' in result:
+            del result['include']
+
+        # Pop the previous root and wdir from the include stack
+        self.root, self.wdir = self.include_stack.pop()
+
+        return result
 
     def _resolve_obj(self, data: Any) -> Any:
         """Resolve any object recursively."""
@@ -68,15 +87,6 @@ class Resolver:
 
     def _resolve_dict(self, data: dict) -> dict:
         """Resolve a dictionary and return the resolved data."""
-        # Process includes first
-        new_data = {}
-        for name, include_path in data.pop('$include', {}).items():
-            if name in data:
-                msg = (f"Include name '{name}' conflicts with "
-                       f"existing key in the object: {data}")
-                raise Error(msg)
-            path = self.wdir / include_path
-            new_data[name] = self._resolve_file_internal(path)
 
         # Prepare operations on object
         ops = data.pop('$ref', [])
@@ -87,6 +97,7 @@ class Resolver:
             ops.append(merge_this)
 
         # Perform operations
+        new_data = {}
         for op in ops:
             if op == merge_this:
                 # Merge the current object itself into new created data
@@ -148,24 +159,6 @@ class Resolver:
 
         return data
 
-    def _new_context(self, data: dict, wdir: Path):
-        """Push the current root and wdir to the include stack."""
-        self.include_stack.append((self.root, self.wdir))
-        self.root = data
-        self.wdir = wdir
-
-    def _pop_context(self):
-        """Pop the previous root and wdir from the include stack."""
-        self.root, self.wdir = self.include_stack.pop()
-
-    def _resolve_file_internal(self, file: Path) -> dict:
-        """Resolve a file internally (preserving current root context)."""
-        data = self.load(str(file))
-        self._new_context(data, file.parent)
-        result = self._resolve_obj(self.root)
-        self._pop_context()
-        return result
-
     @staticmethod
     def _listify(value) -> list:
         """Convert the value to a list if it is not already a list."""
@@ -225,4 +218,4 @@ def resolve_file(file: str,
         Error: If resolution fails
     """
     resolver = Resolver(load=load)
-    return resolver.resolve_file(file)
+    return resolver.resolve_file(Path(file))
